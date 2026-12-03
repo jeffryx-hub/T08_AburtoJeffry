@@ -1,5 +1,2 @@
-Commit de fuentes y resultados local: b748edf071dc6f5cf1091815aa3fd425ff000131
-Repositorio local incluido en ZIP: repositorio.bundle (rama main).
-Repositorio remoto: https://github.com/jeffryx-hub/T08_AburtoJeffry
-Publicación de archivos de texto por API; falta transferir los PNG originales. El hash del commit remoto es distinto del commit de fuentes local.
-SHA256 PDF de entrega: a3ceb1f609c2dd4e07d9d1656becbdc6f0ac6ae4f57887b5895697bb35efb6a2
+Repositorio: https://github.com/jeffryx-hub/T08_AburtoJeffry
+La revisión de entrega se identifica mediante git rev-parse HEAD y se registra en commit.tex al empaquetar. El PDF y ZIP se generan desde esa revisión; commit.tex y TRAZABILIDAD_ENTREGA.txt son metadatos generados posteriormente, no cambios del desarrollo técnico. El ZIP incluye el código, CSV, seis salidas, fuentes y ambos PNG. No se incluye un bundle local obsoleto.
