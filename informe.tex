@@ -1,0 +1,88 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[scaled=.96]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,tabularx,array,geometry,graphicx,eso-pic,hyperref}
+\usepackage[table]{xcolor}
+\geometry{top=28mm,bottom=26mm,left=22mm,right=22mm}
+\definecolor{usach}{HTML}{087F77}
+\definecolor{muted}{HTML}{777777}
+\definecolor{tabla}{HTML}{E2EFF9}
+\hypersetup{colorlinks=true,urlcolor=usach,linkcolor=usach,citecolor=usach}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\pagestyle{empty}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\includegraphics[width=\paperwidth,height=\paperheight]{fondo_usach.png}}}
+\AddToShipoutPictureFG{%
+\AtPageUpperLeft{\put(0,-25){\makebox[\paperwidth][c]{\raisebox{-\height}{\parbox[c]{.48\paperwidth}{\centering\fontsize{9.5}{11}\selectfont Universidad de Santiago de Chile\\Facultad de Ingeniería\\Departamento de Ingeniería en Obras Civiles}}}}%
+\put(451,-17){\raisebox{-\height}{\includegraphics[width=150pt]{logo_departamento.png}}}}%
+\AtPageLowerLeft{\put(71,42){\parbox{.75\paperwidth}{\color{muted}\fontsize{7.5}{9}\selectfont UNIVERSIDAD DE SANTIAGO DE CHILE\\Av. Libertador Bernardo O'Higgins n.° 3363 -- Estación Central -- Santiago -- Chile\\www.usach.cl}}\put(545,45){\color{muted}\footnotesize\thepage/2}}}
+\newcommand{\seccion}[1]{\vspace{4pt}{\normalsize\bfseries #1}\par\vspace{1pt}}
+\newcommand{\fuente}[2]{\par{\centering\footnotesize\color{muted}#1\\Fuente: #2\par}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+{\centering\large\bfseries Test 08: Diagnóstico de fuga de información\\y referencia física\par}
+\vspace{3pt}
+\textbf{Estudiante:} Jeffry Aburto Monja \hfill \textbf{Fecha:} 03/12/2026\\
+\textbf{Asignatura:} Herramientas Computacionales para Ingeniería II -- Unidad 4
+
+\seccion{1. Objetivo y diagnóstico}
+Según U4L02, la unidad independiente es la entidad física \cite{guzman2026}. Evaluar un procedimiento destinado a predecir la flecha de \emph{vigas nuevas}, no cargas nuevas de vigas conocidas. El CSV contiene 60 observaciones de 12 vigas con cinco cargas por viga. Se verificó que $L,b,h,E$ son constantes dentro de cada grupo; por ello los casos no constituyen estructuras independientes. El origen registrado es \texttt{sintetico\_analitico\_con\_cortante}; no son resultados MAPDL.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.19}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|Y|Y|Y|}
+\hline\rowcolor{tabla}
+\textbf{Riesgo / causa} & \textbf{Efecto en evaluación} & \textbf{Corrección} & \textbf{Prueba / evidencia}\\ \hline
+A. Fuga por grupos: \texttt{train\_test\_split} sin grupos. & Casos correlacionados de una misma viga en ambos conjuntos; posible error artificialmente bajo para vigas nuevas. & Dividir con \texttt{GroupShuffleSplit} por \texttt{beam\_id}. & Original: 8 vigas compartidas. Corregido: 0.\\ \hline
+B. Fuga por escalamiento: \texttt{fit\_transform(X)} antes de dividir. & Media y varianza incorporan test; evaluación deja de ser independiente. El sesgo no tiene dirección garantizada. & Ajustar \texttt{StandardScaler} solo con train; aplicar \texttt{transform} a test. & 45 muestras en ajuste; media y varianza coinciden con train.\\ \hline
+Control omitido: pérdida de IDs al convertir a NumPy y ausencia de control de grupos. & Las formas de matrices no detectan dependencia; se puede aceptar una separación inválida y sobreestimar generalización. & Retener IDs y asignación de filas; exigir intersección vacía por aserción. & \texttt{particiones.csv} y prueba automática de disjunción.\\ \hline
+C. Selección mirando test (riesgo futuro). & Si se reutiliza test para elegir modelos, su error se vuelve optimista; el original aún no entrena. & Reservar test; seleccionar en grupos de train mediante validation o GroupKFold. & Tres pliegues verificados, sin usar test.\\
+\hline
+D. Sin baseline ni métrica física. & No se puede juzgar el error ni detectar casos extremos. & Baseline EB independiente; MAE, RMSE y error por viga en mm. & Métricas y máximo absoluto registrados.\\
+\hline
+\end{tabularx}}
+\fuente{Tabla 1: Riesgo, causa, efecto, corrección y prueba.}{Elaboración a partir del script docente y controles ejecutados.}
+
+\seccion{2. Procedimiento corregido}
+Se conservan cinco entradas físicas conocidas ($L,b,h,E,P$) y la etiqueta \texttt{delta\_mm}. Se separan grupos con semilla 7 y \texttt{test\_size=0.2}; al redondear hacia arriba se reservan tres de las doce vigas. Se ajusta el escalador solo en las 45 filas de train y se transforma test con los mismos parámetros \cite{skpitfalls,skgroups}. Los IDs se usan para agrupar, no como predictores. La separación permite evaluar la generalización a geometrías no vistas dentro del dominio sintético, no demuestra extrapolación a cualquier estructura real.
+
+\newpage
+\seccion{3. Comprobación ejecutada y su interpretación}
+{\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\centering\arraybackslash}p{0.10\linewidth}|>{\centering\arraybackslash}p{0.10\linewidth}|Y|}
+\hline\rowcolor{tabla}
+\textbf{Partición} & \textbf{Filas} & \textbf{Vigas} & \textbf{Identificadores}\\\hline
+Train corregido & 45 & 9 & V000, V001, V003, V004, V005, V006, V008, V009, V011\\ \hline
+Test corregido & 15 & 3 & V002, V007, V010\\ \hline
+Intersección original & -- & 8 & V002, V003, V004, V006, V007, V008, V009, V011\\ \hline
+Intersección corregida & -- & 0 & Conjunto vacío\\\hline
+\end{tabularx}}
+\fuente{Tabla 2: Comparación de grupos y partición corregida.}{Ejecución de \texttt{pipeline\_corregido.py}, semilla 7.}
+
+{\small\begin{verbatim}
+assert gtr.isdisjoint(gte)
+assert scaler.n_samples_seen_ == len(tr)
+np.testing.assert_allclose(scaler.mean_, X_train.mean().to_numpy())
+\end{verbatim}}
+\textbf{Resultado real:} intersección \(=[]\); ajuste del escalador: 45 muestras; matrices train $(45,5)$ y test $(15,5)$. También pasan los controles de varianza, transformación de test, integridad del CSV y cobertura completa de grupos. El registro se incluye en \texttt{salidas/control.txt}. Los casos de test no comparten vigas con train.
+
+Una partición \emph{validation} adicional, también separada por viga, permitiría escoger arquitectura, hiperparámetros o parada temprana sin consultar test. Con solo 12 vigas conviene una validación cruzada por grupos dentro de train; en cada pliegue el escalador se ajusta nuevamente solo con el subconjunto de entrenamiento. Se verificaron 3 pliegues GroupKFold dentro de train: 6 vigas (30 filas) para ajuste y 3 (15 filas) para validación por pliegue, sin solapamiento ni acceso a test. No se entrenó modelo.
+
+\seccion{4. Referencia analítica independiente de etiquetas}
+Para un voladizo prismático rectangular de longitud $L$, empotrado en un extremo y con una fuerza puntual transversal $P$ en el extremo libre, Euler--Bernoulli predice la magnitud de la flecha de punta:
+\[
+ I=\frac{bh^3}{12},\qquad \delta_{EB}=\frac{PL^3}{3EI}\;[\mathrm{m}],\qquad \delta_{EB,mm}=1000\,\delta_{EB}.
+\]
+$L,b,h$ en m, $P$ en N, $E$ en Pa ($\mathrm{N/m^2}$), $I$ en $\mathrm{m^4}$; salida en mm para comparar con la etiqueta. Hipótesis: elasticidad lineal, pequeñas deformaciones, sección constante, empotramiento ideal, flexión en el eje definido por $h$ y deformación por cortante despreciable. La carga de punta es la hipótesis de la referencia propuesta; no se certifican las condiciones de generación del CSV. La fórmula es independiente de \texttt{delta\_mm}; no se calibra con etiquetas.
+
+En test: MAE $=0.022583$ mm, RMSE $=0.023987$ mm y sesgo (EB menos etiqueta) $=-0.022583$ mm. MAE por viga: V002 $0.023401$, V007 $0.018480$, V010 $0.025869$ mm; máximo absoluto $0.037279$ mm (V010/C05). La subestimación es compatible con el aporte de cortante del origen sintético, sin demostrar causalidad. Como advierte U4L02, no hay umbral universal: faltan uso, exigencias y validación física. No se entrenó red ni se ejecutó ANSYS.
+
+\seccion{5. Trazabilidad y declaración de uso de IA}
+Python 3.13.5; NumPy 2.3.5; pandas 2.2.3; scikit-learn 1.8.0. ZIP: CSV original, scripts, seis salidas, requisitos, fuentes LaTeX/BibTeX y README. Ejecutar \texttt{python pipeline\_corregido.py}. ChatGPT asistió en diagnóstico, código, ejecución y redacción; cifras verificables por ejecución del CSV. Revisión final del estudiante pendiente; IA no valida resultados. Formato USACH adaptado del DOCX aportado; plantilla U1 original no disponible.\par\small Commit de fuentes y resultados: \InputIfFileExists{commit.tex}{}{no registrado}.
+
+\begingroup\footnotesize\renewcommand{\refname}{Referencias}\setlength{\parskip}{0pt}
+\bibliographystyle{plainurl}
+\bibliography{referencias}
+\endgroup
+\end{document}

@@ -1,0 +1,21 @@
+\begin{thebibliography}{1}
+
+\bibitem{guzman2026}
+Carlos~Felipe Guzm{\'a}n.
+\newblock Diagnóstico de modelos y test 1; demostración u4l01--u4l02, 2026.
+\newblock Material docente, USACH, Unidad 4, presentación U4L2 y notebook.
+
+\bibitem{skpitfalls}
+{Scikit-learn developers}.
+\newblock {\em Common pitfalls and recommended practices}.
+\newblock Documentación de scikit-learn.
+\newblock URL: \url{https://scikit-learn.org/stable/common_pitfalls.html}.
+
+\bibitem{skgroups}
+{Scikit-learn developers}.
+\newblock {\em GroupShuffleSplit}.
+\newblock Referencia de la API.
+\newblock URL:
+  \url{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupShuffleSplit.html}.
+
+\end{thebibliography}

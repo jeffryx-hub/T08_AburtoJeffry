@@ -1,0 +1,15 @@
+Python 3.13.5 | numpy 2.3.5 | pandas 2.2.3 | scikit-learn 1.8.0
+SHA256 CSV: 6c92af41ac7f78ad2b3f2ce82c1be5d233d7f1e64ccfa7a21aab08874b4f512e
+Datos: 60 filas; 12 vigas; 5 casos por viga; origen sintético.
+Semilla: 7; test_size: 0.2 (grupos en la corrección).
+Original: train=48 filas; test=12 filas; solapamiento=8: V002, V003, V004, V006, V007, V008, V009, V011
+Corregido train: 45 filas, 9 vigas: V000, V001, V003, V004, V005, V006, V008, V009, V011
+Corregido test: 15 filas, 3 vigas: V002, V007, V010
+Intersección: []; control de grupos: OK
+Escalador: n_samples_seen_=45.0; media y varianza de train: OK; transform test: OK
+Dimensiones X train/test: (45, 5) / (15, 5); y: (45,) / (15,)
+Baseline EB test: MAE=0.022583369 mm; sesgo medio=-0.022583369 mm (EB - etiqueta).
+Baseline EB test: RMSE=0.023986578 mm; máximo absoluto=0.037278500 mm (V010/C05).
+Validación ilustrativa: GroupKFold(3) solo en train; disjunción y ajuste del escalador por pliegue: OK.
+No se entrenó una red ni se ejecutó ANSYS/MAPDL. MAE descriptivo, no certificación física.
+TODOS LOS CONTROLES PASARON.

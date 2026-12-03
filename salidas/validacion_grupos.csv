@@ -1,0 +1,4 @@
+pliegue,vigas_train,vigas_val,filas_train,filas_val,solapamiento,muestras_escalador
+1,"V000,V001,V004,V005,V008,V009","V003,V006,V011",30,15,0,30
+2,"V000,V003,V004,V006,V008,V011","V001,V005,V009",30,15,0,30
+3,"V001,V003,V005,V006,V009,V011","V000,V004,V008",30,15,0,30
